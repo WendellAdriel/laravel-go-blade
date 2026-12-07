@@ -76,7 +76,7 @@ Access the full documentation [here](https://laravel-go-blade.wendelladriel.com)
 
 ## Performance
 
-Laravel Go Blade renders pages 2.5 to 4.8 times faster than Blade on Laravel 13 with OPcache, served as Octane serves it, and compiles every view 4.6 times faster than `php artisan view:cache`. See the [performance page](https://laravel-go-blade.wendelladriel.com/reference/performance) for every scenario and how to run the benchmarks.
+Laravel Go Blade is faster than Blade on Laravel 13 with OPcache in every benchmarked scenario. It renders pages 2.4 to 4.9 times faster than Laravel served as Octane serves it, compiles every view 4 times faster than `php artisan view:cache`, and stays 1.3 to 1.6 times faster in development. See the [performance page](https://laravel-go-blade.wendelladriel.com/reference/performance) for every scenario and how to run the benchmarks.
 
 <img src="art/benchmark-rendering.svg" alt="Rendering pages, Go against PHP" width="720"/>
 

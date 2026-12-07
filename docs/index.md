@@ -6,7 +6,7 @@ hero:
   text: Blade views for Laravel Go
   tagline: Write layouts, components, and directives as you do in Laravel, with Go expressions, compiled to html/template when your application starts.
   image:
-    src: /icon.png
+    src: /hero.webp
     alt: Laravel Go Blade
   actions:
     - theme: brand
@@ -31,5 +31,5 @@ features:
   - title: Extensible
     details: Custom directives, custom if statements, exposed values, injected services, and formatters for your own types.
   - title: Fast
-    details: Pages render 2.5 to 4.8 times faster than Blade on PHP, and every view compiles 4.6 times faster than view:cache.
+    details: "Faster than Blade on PHP in every benchmarked scenario: pages render 2.4 to 4.9 times faster, and every view compiles 4 times faster than view:cache."
 ---
