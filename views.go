@@ -58,7 +58,8 @@ type source struct {
 }
 
 // Open opens a compiled view. The framework walks the views from the root
-// to read them, so only opening the root checks the sources for changes.
+// to read them, so only opening the root checks the sources for changes,
+// once per walk.
 func (c *compiledFS) Open(name string) (fs.File, error) {
 	c.mu.Lock()
 	built := c.built
@@ -71,6 +72,22 @@ func (c *compiledFS) Open(name string) (fs.File, error) {
 	}
 
 	return built.files.Open(name)
+}
+
+// Stat describes a compiled view without checking the sources for
+// changes, which reading the root directory does.
+func (c *compiledFS) Stat(name string) (fs.FileInfo, error) {
+	c.mu.Lock()
+	built := c.built
+	c.mu.Unlock()
+	if built == nil {
+		var err error
+		if built, err = c.current(); err != nil {
+			return nil, err
+		}
+	}
+
+	return fs.Stat(built.files, name)
 }
 
 // View returns the template name of the view named name, for a view that
