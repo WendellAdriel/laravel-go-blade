@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Laravel Go Blade">
+  <defs>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7a45"/>
+      <stop offset="1" stop-color="#e3342f"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="#17120f"/>
+  <path d="M28 100 L84 22 Q92 14 100 20 Q106 26 100 34 L44 106 Z" fill="url(#ember)"/>
+  <path d="M40 92 L88 26 Q92 22 95 25 Q98 28 95 32 L48 98 Z" fill="url(#steel)" opacity="0.9"/>
+  <path d="M22 96 L46 112" stroke="#00add8" stroke-width="10" stroke-linecap="round"/>
+</svg>

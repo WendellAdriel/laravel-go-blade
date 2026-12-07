@@ -1,0 +1,310 @@
+/* Forge: ember red on warm charcoal, with serif headings and Go cyan accents. */
+:root {
+  --vp-font-family-base: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --vp-font-family-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --lgb-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  --vp-c-brand-1: #c42b1c;
+  --vp-c-brand-2: #d93a26;
+  --vp-c-brand-3: #e3342f;
+  --vp-c-brand-soft: rgba(227, 52, 47, 0.12);
+
+  --lgb-go: #0086a8;
+  --lgb-go-soft: rgba(0, 173, 216, 0.12);
+  --lgb-ember: linear-gradient(115deg, #ff7a45 0%, #e3342f 55%, #9f1d1d 100%);
+
+  --vp-c-bg: #fbf8f4;
+  --vp-c-bg-alt: #f4efe8;
+  --vp-c-bg-soft: #eee7dd;
+  --vp-c-divider: #e4dbcf;
+  --vp-c-text-1: #241c17;
+  --vp-c-text-2: #5b4f46;
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: var(--lgb-ember);
+
+  --vp-button-brand-bg: #c42b1c;
+  --vp-button-brand-hover-bg: #a8231a;
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-hover-border: transparent;
+
+  --vp-custom-block-tip-border: transparent;
+  --vp-custom-block-tip-bg: var(--lgb-go-soft);
+  --vp-custom-block-tip-text: var(--vp-c-text-1);
+}
+
+.dark {
+  --vp-c-bg: #14100e;
+  --vp-c-bg-alt: #0f0c0a;
+  --vp-c-bg-soft: #1d1714;
+  --vp-c-bg-elv: #1d1714;
+  --vp-c-divider: #2c2420;
+  --vp-c-gutter: #0a0807;
+  --vp-c-text-1: #f3ece6;
+  --vp-c-text-2: #b5a89e;
+
+  --vp-c-brand-1: #ff7a5c;
+  --vp-c-brand-2: #ff5f45;
+  --vp-c-brand-3: #e3342f;
+  --vp-c-brand-soft: rgba(255, 95, 69, 0.14);
+
+  --lgb-go: #38d0f5;
+  --lgb-go-soft: rgba(56, 208, 245, 0.1);
+
+  --vp-button-brand-bg: #e3342f;
+  --vp-button-brand-hover-bg: #ff5f45;
+  --vp-button-alt-bg: #2a221e;
+  --vp-button-alt-hover-bg: #3a2f29;
+  --vp-button-alt-text: #f3ece6;
+  --vp-button-alt-hover-text: #fff;
+}
+
+body,
+.VPNav,
+.VPSidebar,
+.VPDoc,
+.VPDocAside,
+.vp-doc {
+  font-family: var(--vp-font-family-base);
+}
+
+/* Serif display headings, the forge's signature. */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.VPHero .name,
+.VPHero .text,
+.VPFeature .title {
+  font-family: var(--lgb-font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+.vp-doc h1 {
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1.15;
+}
+
+.vp-doc h2 {
+  font-weight: 700;
+  border-top: none;
+  padding-top: 0;
+  margin-top: 56px;
+}
+
+.vp-doc h2 .header-anchor {
+  top: 0;
+}
+
+/* A short slanted edge before each section title. */
+.vp-doc h2::before {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-bottom: 14px;
+  background: var(--lgb-ember);
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+}
+
+.vp-doc h3 {
+  font-weight: 700;
+}
+
+/* Inline code reads as Go: cyan text on a faint cyan wash. */
+.vp-doc :not(pre) > code {
+  color: var(--lgb-go);
+  background-color: var(--lgb-go-soft);
+  font-weight: 500;
+}
+
+.vp-doc a > code {
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+}
+
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+}
+
+.dark .vp-doc div[class*='language-'] {
+  background-color: #0f0c0a;
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+}
+
+.vp-doc th {
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vp-doc img[src$='.svg'] {
+  border-radius: 18px;
+  margin: 24px 0;
+}
+
+/* Home */
+
+.VPHero .name {
+  font-weight: 800;
+}
+
+.VPHero .text {
+  font-weight: 500;
+}
+
+.VPHero .tagline {
+  font-size: 19px;
+}
+
+.VPHome .VPFeature {
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  border-radius: 14px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.VPHome .VPFeature:hover {
+  border-color: var(--vp-c-brand-3);
+  transform: translateY(-2px);
+}
+
+.VPFeature .title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* The home page's Blade-to-html/template preview. */
+.compile-preview {
+  max-width: 1280px;
+  margin: 8px auto 48px;
+  padding: 0 24px;
+}
+
+@media (min-width: 640px) {
+  .compile-preview {
+    padding: 0 48px;
+  }
+}
+
+@media (min-width: 960px) {
+  .compile-preview {
+    padding: 0 64px;
+  }
+}
+
+.compile-preview__tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.compile-preview__tabs button {
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-2);
+  transition: all 0.2s;
+}
+
+.compile-preview__tabs button:hover {
+  color: var(--vp-c-text-1);
+  border-color: var(--vp-c-brand-3);
+}
+
+.compile-preview__tabs button.active {
+  color: #fff;
+  background: var(--lgb-ember);
+  border-color: transparent;
+}
+
+.compile-preview__panes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (min-width: 960px) {
+  .compile-preview__panes {
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
+
+.compile-preview figure {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #17120f;
+  border: 1px solid #2c2420;
+  min-width: 0;
+}
+
+.compile-preview figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  color: #b5a89e;
+  border-bottom: 1px solid #2c2420;
+}
+
+.compile-preview .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.compile-preview .dot--blade {
+  background: #ff5f45;
+}
+
+.compile-preview .dot--go {
+  background: #38d0f5;
+}
+
+.compile-preview pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #f3ece6;
+}
+
+.compile-preview__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compile-preview__arrow span {
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-2);
+  padding: 6px 10px;
+  border: 1px dashed var(--vp-c-divider);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+@media (min-width: 960px) {
+  .compile-preview__arrow span {
+    writing-mode: vertical-rl;
+    padding: 10px 6px;
+  }
+}
