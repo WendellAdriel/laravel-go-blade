@@ -1,0 +1,103 @@
+<div align="center">
+    <img src="https://github.com/WendellAdriel/laravel-go-blade/raw/main/docs/public/icon.png" alt="Laravel Go Blade" height="160"/>
+    <p>
+        <h1>Laravel Go Blade</h1>
+        Blade views for Laravel Go
+    </p>
+</div>
+
+<p align="center">
+    <a href="https://pkg.go.dev/github.com/WendellAdriel/laravel-go-blade"><img src="https://img.shields.io/badge/go.dev-reference-00ADD8?logo=go&logoColor=white&style=flat-square" alt="Go Reference"></a>
+    <a href="https://github.com/WendellAdriel/laravel-go-blade/blob/main/go.mod"><img src="https://img.shields.io/github/go-mod/go-version/WendellAdriel/laravel-go-blade?style=flat-square" alt="Go version"></a>
+    <a href="https://github.com/WendellAdriel/laravel-go-blade/actions"><img alt="GitHub Workflow Status (main)" src="https://img.shields.io/github/actions/workflow/status/WendellAdriel/laravel-go-blade/checks.yml?branch=main&label=Checks&style=flat-square"></a>
+    <a href="https://laravel-go-blade.wendelladriel.com"><img src="https://img.shields.io/badge/docs-website-blue?logo=readthedocs&style=flat-square" alt="Documentation"></a>
+    <a href="LICENSE.md"><img src="https://img.shields.io/github/license/WendellAdriel/laravel-go-blade?style=flat-square" alt="License"></a>
+</p>
+
+## Installation
+
+You can install the package with `go get`:
+
+```bash
+go get github.com/WendellAdriel/laravel-go-blade
+```
+
+Then list it in your application's packages, with the views to compile:
+
+```go
+laravel.Options{
+	Views:    resources.Views,
+	Packages: []laravel.Package{blade.New(resources.Views)},
+}
+```
+
+## Usage
+
+Write a view with Blade's directives and Go expressions, in `resources/views/orders/index.blade`:
+
+```blade
+@extends("layouts.app")
+
+@section("content")
+    <ul>
+        @for (_, order := range Orders)
+            <li @class(M{"paid": order.Paid()})>
+                {{ order.Customer }} · <x-badge :status="order.Status" />
+            </li>
+        @empty
+            <li>No orders yet</li>
+        @endfor
+    </ul>
+@endsection
+```
+
+And render it from a handler:
+
+```go
+func Orders(r *web.Request) *web.Response {
+	return blade.View("orders.index", map[string]any{"Orders": orders})
+}
+```
+
+Views compile to `html/template` when the application starts, so every value is escaped for the place it appears, and a mistake in a view stops the application with its file and line.
+
+Register class components, custom directives, and other extensions with `blade.New`:
+
+```go
+blade.New(resources.Views,
+	blade.ClassComponent[components.Alert]("alert"),
+	blade.Directive("money", func(args *blade.Args) (string, error) {
+		return "{{ money " + args.Expr(0) + " }}", args.Err()
+	}),
+)
+```
+
+Access the full documentation [here](https://laravel-go-blade.wendelladriel.com).
+
+## Performance
+
+Laravel Go Blade renders pages 2.5 to 4.8 times faster than Blade on Laravel 13 with OPcache, served as Octane serves it, and compiles every view 4.6 times faster than `php artisan view:cache`. See the [performance page](https://laravel-go-blade.wendelladriel.com/reference/performance) for every scenario and how to run the benchmarks.
+
+<img src="art/benchmark-rendering.svg" alt="Rendering pages, Go against PHP" width="720"/>
+
+## Changelog
+
+Please see the [changelog](https://laravel-go-blade.wendelladriel.com/getting-started/changelog) for more information on what has changed recently.
+
+## Contributing
+
+Thank you for considering contributing to Laravel Go Blade! You can read the contribution guide [here](.github/CONTRIBUTING.md).
+
+## Security Vulnerabilities
+
+Please review [our security policy](.github/SECURITY.md) on how to report security vulnerabilities.
+
+## Credits
+
+- [Wendell Adriel](https://github.com/WendellAdriel)
+- [Blade](https://laravel.com/docs/blade), Laravel's templating engine, which this package brings to Go
+- [All Contributors](../../contributors)
+
+## License
+
+Laravel Go Blade is open-sourced software licensed under the [MIT license](LICENSE.md).
