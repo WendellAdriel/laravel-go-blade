@@ -7,7 +7,7 @@
 
 ## Results
 
-Laravel Go Blade renders the benchmark's pages 2.5 to 4.8 times faster than Blade on Laravel 13, and compiles every view 4.6 times faster than `php artisan view:cache`.
+Laravel Go Blade is faster than Blade on Laravel 13 in every benchmarked scenario. It renders pages 2.4 to 4.9 times faster, compiles every view 4 times faster than `php artisan view:cache`, and stays 1.3 to 1.6 times faster in development.
 
 ![Rendering pages](../../art/benchmark-rendering.svg)
 
@@ -17,17 +17,17 @@ These results come from a Linux machine with 2 CPUs, Go 1.27.4, PHP 8.4.28 with 
 
 | Scenario | Go (ms) | PHP (ms) | Go is |
 | --- | ---: | ---: | --- |
-| Render `/` | 0.49 | 1.88 | 3.9× faster |
-| Render `/orders` | 1.00 | 2.67 | 2.7× faster |
-| Render `/orders/create` | 0.20 | 0.92 | 4.6× faster |
-| Render `/orders/1001` | 0.26 | 1.27 | 4.8× faster |
-| Render `/products` | 0.66 | 1.67 | 2.5× faster |
-| Render `/guide` | 0.20 | 0.90 | 4.6× faster |
-| Production compile | 3.20 | 14.66 | 4.6× faster |
-| Compile all (dev) | 3.11 | 7.70 | 2.5× faster |
-| First request (dev) | 4.24 | 3.99 | 1.1× slower |
-| Edit, reload (dev) | 3.42 | 3.32 | on par |
-| `/guide`, PHP-FPM (boot per request) | 0.20 | 2.65 | 13.4× faster |
+| Render `/` | 0.51 | 1.82 | 3.6× faster |
+| Render `/orders` | 1.03 | 2.56 | 2.5× faster |
+| Render `/orders/create` | 0.20 | 0.90 | 4.5× faster |
+| Render `/orders/1001` | 0.26 | 1.25 | 4.9× faster |
+| Render `/products` | 0.68 | 1.64 | 2.4× faster |
+| Render `/guide` | 0.18 | 0.85 | 4.7× faster |
+| Production compile | 3.56 | 14.16 | 4.0× faster |
+| Compile all (dev) | 3.15 | 4.99 | 1.6× faster |
+| First request (dev) | 4.53 | 5.80 | 1.3× faster |
+| Edit, reload (dev) | 3.50 | 4.85 | 1.4× faster |
+| `/guide`, PHP-FPM (boot per request) | 0.18 | 3.38 | 18.8× faster |
 
 ![All results](../../art/benchmark-results.svg)
 
@@ -37,19 +37,17 @@ Both sides render the same six pages of the same 14 views: a layout with section
 
 - **Render** is a full request through routing and middleware, with the views already compiled. Go serves it from one booted application in production mode. PHP serves it from one booted application with its config and routes cached, as Octane serves it.
 - **Production compile** is the time to compile every view. On Go, it's the whole application boot, which compiles the views in parallel. On PHP, it's `php artisan view:cache`, which also compiles the framework's own views.
-- **PHP-FPM** boots the PHP application for each request, as PHP-FPM does. Go never boots per request, so its number is the plain render.
+- **PHP-FPM** serves `/guide` from PHP's built-in server, which boots the application for each request with OPcache on, as PHP-FPM does. The time runs from the first line of `public/index.php` to the response. Go never boots per request, so its number is the plain render.
 
 ## Development
 
 ![Development](../../art/benchmark-development.svg)
 
-In development, PHP boots the application for each request, as `php artisan serve` does, and compiles a view as a request first renders it. Go boots once, and compiles every view on the first request after a start, and again after an edit.
+In development, PHP runs behind its built-in server with nothing cached and `APP_DEBUG` on. It boots the application for each request, as `php artisan serve` does, and compiles a view as a request first renders it. Go boots once, compiles every view on the first request after a start, and compiles only the edited views after an edit.
 
-- **Compile all** boots the application and compiles every view from disk.
-- **First request** boots the application and renders `/guide` with no compiled views.
+- **Compile all** compiles every view from disk. On Go, it's an application boot that compiles them; on PHP, the Blade compiler of a booted application.
+- **First request** renders `/guide` with no compiled views. On Go, it includes booting the application.
 - **Edit, reload** changes the text of the layout that `/guide` extends, then renders `/guide`. Go compiles only the edited layout again and reuses every other view.
-
-Go compiles every view 2.5 times faster, but its first request and edit-reload times are close to PHP's rather than ahead of them, because each reload parses the whole view set into `html/template` again in the framework. A reload stays a few milliseconds.
 
 ## Running the benchmarks
 
