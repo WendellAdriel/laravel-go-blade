@@ -327,10 +327,12 @@ func (e *emitter) callName(name string, args []string) (string, error) {
 		return call(name, args...), nil
 	case conversions[name]:
 		return call("bladeConvert", quote(name), firstOf(args)), want(1)
+	case isExported(name):
+		// An exported name, as in IsAdmin(), is a method of the view's
+		// data, as an exported name without a call is its field.
+		return call("bladeCall", append([]string{e.scope.root(), quote(name)}, args...)...), nil
 	case !strings.HasPrefix(name, "blade") && e.scope.hasFunc(name):
 		return call(name, args...), nil
-	case isExported(name):
-		return call("bladeCall", append([]string{e.scope.root(), quote(name)}, args...)...), nil
 	}
 
 	return "", fmt.Errorf("undefined: %s: add the function to ViewFuncs, or expose it with blade.Expose", name)

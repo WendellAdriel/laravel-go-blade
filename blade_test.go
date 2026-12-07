@@ -32,6 +32,10 @@ func (s *Stat) Mount(context.Context) error {
 	return nil
 }
 
+func (s *Stat) IsMany() bool {
+	return s.Value > 2
+}
+
 var spaces = regexp.MustCompile(`\s+`)
 
 func files(views map[string]string) fstest.MapFS {
@@ -111,14 +115,14 @@ func TestComponentsSlotsAndClassComponents(t *testing.T) {
 	body := get(t, map[string]string{
 		"components/alert.blade": `@props(M{"type": "info"})
 <div {{ Attributes.Merge(M{"class": "alert alert-" + Type}) }}>@if (Title)<b>{{ Title }}</b>@endif {{ Slot }}</div>`,
-		"components/stat.blade": `<span>{{ Label }}: {{ Display }}</span>`,
+		"components/stat.blade": `<span>{{ Label }}: {{ Display }}{{ cond(IsMany(), "!", "") }}</span>`,
 		"page.blade": `@go(who := "<you>")
 <x-alert type="error" class="mb-4"><x-slot:title>Oops</x-slot>Hi {{ who }}</x-alert>
 <x-stat label="Stars" :value="Count" />
 <x-dynamic-component :component="Kind" />`,
 	}, view("page", map[string]any{"Count": 3, "Kind": "alert"}), blade.ClassComponent[Stat]("stat"))
 
-	want := `<div class="alert alert-error mb-4"><b>Oops</b> Hi &lt;you&gt;</div> <span>Stars: ***</span> <div class="alert alert-info"> </div>`
+	want := `<div class="alert alert-error mb-4"><b>Oops</b> Hi &lt;you&gt;</div> <span>Stars: ***!</span> <div class="alert alert-info"> </div>`
 	if body != want {
 		t.Errorf("got  %s\nwant %s", body, want)
 	}
