@@ -69,6 +69,7 @@ func (c *compiler) includeDynamic(name, data string) {
 }
 
 func extends(c *compiler, t token) error {
+	c.layered = true
 	if c.extends != "" {
 		return c.errorf("@extends may only be used once")
 	}
@@ -124,6 +125,7 @@ func (c *compiler) literal(src string) (string, error) {
 }
 
 func section(c *compiler, t token) error {
+	c.layered = true
 	parts := SplitArgs(t.args)
 	if len(parts) == 0 || len(parts) > 2 {
 		return c.errorf("@section takes a name, and optionally its content")
@@ -178,6 +180,7 @@ func endSection(directive string) handler {
 }
 
 func yield(c *compiler, t token) error {
+	c.layered = true
 	parts := SplitArgs(t.args)
 	if len(parts) == 0 || len(parts) > 2 {
 		return c.errorf("@yield takes a section's name, and optionally its default")
@@ -415,6 +418,7 @@ func each(c *compiler, t token) error {
 }
 
 func fragment(c *compiler, t token) error {
+	c.layered = true
 	name, err := c.literalArg(t)
 	if err != nil {
 		return err

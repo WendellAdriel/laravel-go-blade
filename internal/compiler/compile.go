@@ -64,6 +64,9 @@ type Result struct {
 	// Dynamic reports whether the view renders a view or component that
 	// it names only as it renders.
 	Dynamic bool
+	// Layered reports whether the view extends a layout or defines
+	// sections, yields, or fragments, whose names other views share.
+	Layered bool
 }
 
 // An Error is a mistake in a Blade view.
@@ -89,7 +92,7 @@ func Compile(src string, options Options) (*Result, error) {
 		return nil, err
 	}
 
-	result := &Result{Main: c.main.String(), Lines: c.main.lines, Stacks: c.stacks, Dynamic: c.dynamic}
+	result := &Result{Main: c.main.String(), Lines: c.main.lines, Stacks: c.stacks, Dynamic: c.dynamic, Layered: c.layered}
 	var defines strings.Builder
 	for _, b := range c.defs {
 		defines.WriteString(b.String())
@@ -202,6 +205,7 @@ type compiler struct {
 	refs    []string
 	stacks  bool
 	dynamic bool
+	layered bool
 	// injects are the file's top-level @inject variables, which each of
 	// its sections declares again, since a section is its own template.
 	injects [][2]string
@@ -1057,7 +1061,7 @@ func errorDirective(c *compiler, t token) error {
 	if len(operands) == 0 || len(operands) > 2 {
 		return c.errorf("@error takes a field, and optionally a bag")
 	}
-	c.action("with $message := " + strings.Trim(call("error", operands...), "()"))
+	c.action("with $message := " + "error " + strings.Join(operands, " "))
 	c.push(&block{kind: "error", end: "end"})
 	c.pushScope()
 	c.scope().locals = map[string]bool{"message": true}
@@ -1208,7 +1212,7 @@ func (c *compiler) counterLoop(loop *ast.ForStmt) error {
 	if err != nil {
 		return c.errorf("@for: %v", err)
 	}
-	c.action("range $" + counter.Name + " := " + strings.Trim(call("bladeFor", from, to, by, quote(bound.Op.String())), "()"))
+	c.action("range $" + counter.Name + " := " + strings.Join([]string{"bladeFor", from, to, by, quote(bound.Op.String())}, " "))
 	c.push(&block{kind: "for", end: "end"})
 	c.pushScope()
 	c.scope().locals = map[string]bool{counter.Name: true}

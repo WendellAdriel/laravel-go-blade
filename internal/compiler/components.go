@@ -271,7 +271,7 @@ func (c *compiler) renderComponent(frame *componentFrame) {
 	if frame.dynamic != "" {
 		name = frame.dynamic
 	}
-	c.action("with " + call("bladeComponentStart", name, frame.attrs))
+	c.action("with $__component := bladeComponentStart " + name + " " + frame.attrs)
 	for _, slot := range frame.slots {
 		c.action("if " + call("bladeSlot", ".", slot.key, rendered(slot.define, slot.data), slot.attrs))
 		c.action("end")
@@ -279,7 +279,7 @@ func (c *compiler) renderComponent(frame *componentFrame) {
 	c.action("with bladeComponentReady .")
 	if frame.dynamic != "" {
 		c.dynamic = true
-		c.action(call("render", call("bladeComponentView", "."), "."))
+		c.action(call("render", call("bladeComponentView", "$__component"), "."))
 	} else {
 		c.include(frame.view.View, ".")
 	}
