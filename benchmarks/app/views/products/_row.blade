@@ -1,0 +1,6 @@
+<tr>
+    <td>{{ Product.SKU }}</td>
+    <td>{{ Product.Name }}</td>
+    <td>@lowstock(Product) <strong>{{ Product.Stock }}</strong> @else {{ Product.Stock }} @endlowstock</td>
+    <td>@money(Product.Price)</td>
+</tr>

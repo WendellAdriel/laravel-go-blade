@@ -1,0 +1,12 @@
+<table>
+    @for (_, order := range Orders)
+        <tr @class(M{"even": loop.Even})>
+            <td><a href="/orders/{{ order.ID }}">#{{ order.ID }}</a></td>
+            <td>{{ order.Customer }}</td>
+            <td><x-badge :status="order.Status" /></td>
+            <td>@money(order.Total)</td>
+        </tr>
+    @empty
+        <tr><td colspan="4">No orders</td></tr>
+    @endfor
+</table>

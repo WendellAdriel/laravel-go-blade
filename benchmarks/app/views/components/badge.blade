@@ -1,0 +1,2 @@
+@props(M{"status": "pending"})
+<span @class(M{"badge": true, "badge-green": Status == "paid" || Status == "shipped", "badge-red": Status == "cancelled"})>{{ OrderStatus.Label(Status) }}</span>

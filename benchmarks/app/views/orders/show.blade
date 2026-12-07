@@ -1,0 +1,22 @@
+@extends("layouts.app")
+
+@section("title", printf("Order #%d", Order.ID))
+
+@section("content")
+    <x-card :title="printf(`Order #%d`, Order.ID)">
+        <p>{{ Order.Customer }} · <x-badge :status="Order.Status" /></p>
+        @go(count := 0)
+        <ul>
+            @for (_, item := range Order.Items)
+                @go(count += item.Quantity)
+                <li>{{ item.Quantity }} × {{ item.Name }} @ @money(item.Price)</li>
+            @endfor
+        </ul>
+        <p>{{ count }} items, @money(Order.Total)</p>
+        @switch (Order.Status)
+            @case ("pending") <p>Awaiting payment</p> @break
+            @case ("paid", "shipped") <p>Paid</p> @break
+            @default <p>Cancelled</p>
+        @endswitch
+    </x-card>
+@endsection

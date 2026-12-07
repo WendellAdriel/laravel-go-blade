@@ -1,0 +1,15 @@
+{
+    "name": "wendelladriel/laravel-go-blade-benchmarks",
+    "description": "Times Laravel's Blade views for comparison with laravel-go-blade.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    }
+}

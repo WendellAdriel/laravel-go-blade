@@ -1,0 +1,20 @@
+@extends("layouts.app")
+
+@section("header")
+    <h1>Dashboard</h1>
+@endsection
+
+@section("content")
+    <dl class="stats">
+        <x-stat label="Revenue" :value="Revenue" money />
+        <x-stat label="Orders" :value="len(Orders)" />
+        <x-stat label="Products" :value="len(Products)" />
+    </dl>
+    <x-card title="Latest orders">
+        @include("orders._rows", M{"orders": Latest})
+        <x-slot:footer class="muted">{{ len(Latest) }} of {{ len(Orders) }}</x-slot>
+    </x-card>
+    @push("scripts")
+        <script>const revenue = @json(Revenue);</script>
+    @endpush
+@endsection

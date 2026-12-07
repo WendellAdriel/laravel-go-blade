@@ -1,0 +1,6 @@
+@props(M{"title": nil})
+<section {{ Attributes.Merge(M{"class": "card"}) }}>
+    @if (Title != nil)<h2>{{ Title }}</h2>@endif
+    {{ Slot }}
+    @if (Footer)<footer {{ Footer.Attributes }}>{{ Footer }}</footer>@endif
+</section>
