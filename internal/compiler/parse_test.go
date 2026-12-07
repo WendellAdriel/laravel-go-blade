@@ -7,7 +7,7 @@ import (
 
 // runtimeFuncs are the names compiled views call, which the runtime defines.
 var runtimeFuncs = []string{
-	"render", "bladeAdd", "bladeArray", "bladeAware", "bladeCall", "bladeClass", "bladeComponentEnd",
+	"render", "bladeOuter", "bladeFinish", "bladeAdd", "bladeArray", "bladeAware", "bladeCall", "bladeClass", "bladeComponentEnd",
 	"bladeComponentReady", "bladeComponentStart", "bladeComponentView", "bladeConcat", "bladeCond",
 	"bladeConvert", "bladeCtx", "bladeDiv", "bladeEcho", "bladeEnv", "bladeEq", "bladeErrors", "bladeFor",
 	"bladeGe", "bladeGt", "bladeIf", "bladeIndex", "bladeInject", "bladeJS", "bladeLe", "bladeLen",

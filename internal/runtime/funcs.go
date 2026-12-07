@@ -36,7 +36,9 @@ type State struct {
 	stacks     map[string]*stackContent
 	once       map[string]bool
 	components []any
-	started    bool
+	// rendering reports whether a page is rendering, which finishes the
+	// stacks once it ends.
+	rendering bool
 	// stacked reports whether the page renders a @stack.
 	stacked bool
 }
@@ -52,15 +54,15 @@ func newState() *State {
 	return &State{nonce: hex.EncodeToString(nonce), stacks: map[string]*stackContent{}, once: map[string]bool{}}
 }
 
-// outer reports whether the view asking is the first of the render, the
-// one that renders the page and so finishes its stacks.
+// outer reports whether the view asking renders a page, because no other
+// page is rendering, and so finishes its stacks.
 func (s *State) outer() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.started {
+	if s.rendering {
 		return false
 	}
-	s.started = true
+	s.rendering = true
 
 	return true
 }
@@ -74,14 +76,17 @@ func (s *State) placeholder(name string) string {
 
 var placeholders = regexp.MustCompile(`bladestack([0-9a-f]{16})x([0-9a-f]*)`)
 
-// Finish replaces the placeholders of the render's stacks with their
-// content.
-func (s *State) Finish(html string) string {
+// finish replaces the placeholders of the page's stacks with their
+// content, and empties the stacks for the next page of the render.
+func (s *State) finish(html string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.rendering = false
 	if !s.stacked {
 		return html
 	}
+	stacks := s.stacks
+	s.stacks, s.stacked = map[string]*stackContent{}, false
 
 	return placeholders.ReplaceAllStringFunc(html, func(match string) string {
 		parts := placeholders.FindStringSubmatch(match)
@@ -90,7 +95,7 @@ func (s *State) Finish(html string) string {
 			return match
 		}
 		var b strings.Builder
-		if content, ok := s.stacks[string(name)]; ok {
+		if content, ok := stacks[string(name)]; ok {
 			for _, html := range slices.Backward(content.prepends) {
 				b.WriteString(string(html))
 			}
@@ -315,7 +320,7 @@ func Funcs(ctx context.Context, registry *Registry, views Views) template.FuncMa
 		"bladeInject": func(name string) (any, error) { return inject(ctx, registry, name) },
 
 		"bladeOuter":  s.outer,
-		"bladeFinish": func(rendered any) template.HTML { return template.HTML(s.Finish(string(asHTML(rendered)))) }, // #nosec G203 -- the page html/template already escaped.
+		"bladeFinish": func(rendered any) template.HTML { return template.HTML(s.finish(string(asHTML(rendered)))) }, // #nosec G203 -- the page html/template already escaped.
 		"bladePush": func(name, rendered any) bool {
 			s.mu.Lock()
 			defer s.mu.Unlock()
@@ -362,7 +367,7 @@ func Funcs(ctx context.Context, registry *Registry, views Views) template.FuncMa
 		"bladeView": func(name any) (string, error) {
 			tmpl, ok := views.View(display(name))
 			if !ok {
-				return "", fmt.Errorf("blade: there's no view named %s", display(name))
+				return "", fmt.Errorf("blade: there's no view named %s to include by a name it reads as it renders: views with sections or fragments include only by their quoted name", display(name))
 			}
 
 			return tmpl, nil

@@ -64,7 +64,7 @@ func (c *compiler) include(tmpl, data string) {
 // includeDynamic writes the action that renders the view that the
 // operand name names as the view renders.
 func (c *compiler) includeDynamic(name, data string) {
-	c.dynamic = true
+	c.dynamicViews = true
 	c.action(call("render", call("bladeView", name), data))
 }
 
@@ -426,7 +426,10 @@ func fragment(c *compiler, t token) error {
 	b := &block{kind: "fragment", name: "@fragment(" + quote(name) + ")"}
 	c.push(b)
 	data := c.root()
-	c.startDefine(b, name, false)
+	body := quote(name + "@body")
+	c.startDefine(b, name+"@body", false)
+	// A fragment rendered alone fills the stacks it pushed to.
+	c.define(name, "{{if bladeOuter}}{{bladeFinish (render "+body+" .)}}{{else}}{{template "+body+" .}}{{end}}")
 	b.end = "{{template " + quote(name) + " " + data + "}}"
 
 	return nil

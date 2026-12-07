@@ -12,5 +12,5 @@ func asHTML(rendered any) template.HTML {
 		return template.HTML(v) // #nosec G203 -- a text view renders text that the text page writes as it is.
 	}
 
-	return template.HTML(display(rendered)) // #nosec G203 -- render returns what its view wrote, already escaped for the page.
+	return template.HTML(template.HTMLEscapeString(display(rendered))) // #nosec G203 -- the value is HTML-escaped.
 }
