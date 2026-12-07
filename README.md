@@ -59,7 +59,7 @@ func Orders(r *web.Request) *web.Response {
 }
 ```
 
-Views compile to `html/template` when the application starts, so every value is escaped for the place it appears, and a mistake in a view stops the application with its file and line.
+Views compile to `html/template` when the application starts, so every value is escaped for the place it appears, and in production a mistake in a view stops the application with its file and line.
 
 Register class components, custom directives, and other extensions with `blade.New`:
 

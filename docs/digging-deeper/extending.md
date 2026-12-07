@@ -131,6 +131,6 @@ Your services are built after the views compile, so an unknown name fails when t
 
 ```go
 blade.Precompile(func(source string) string {
-	return strings.ReplaceAll(source, "@datetime(", "@date(")
+	return strings.ReplaceAll(source, "@price(", "@money(")
 }),
 ```

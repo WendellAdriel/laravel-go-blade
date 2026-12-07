@@ -15,7 +15,7 @@ The package compiles every `.blade` file under your views to Go's [`html/templat
 
 - escapes each value for the place it appears, as any `html/template` view does;
 - renders through `web.View`, with fragments and the framework's view helpers;
-- fails at startup with the file and line when an expression or directive is wrong, instead of failing when a page renders.
+- fails with the file and line when an expression or directive is wrong, at startup in production, instead of failing when a page renders.
 
 ## A first view
 

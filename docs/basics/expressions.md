@@ -24,7 +24,7 @@ Expressions in `{{ }}`, in directives, and in a component's bound attributes are
 | Predeclared functions | `len(x)`, `cond(c, a, b)`, `or(a, b)`, `print(a, b)`, `printf("%.2f", x)` |
 | [Exposed values](../digging-deeper/extending.md#exposing-values) | `OrderStatus.Shipped`, `OrderStatus.Label(s)` |
 
-`M` is a map that keeps its keys in the order the view writes them, which `@class`, `@props`, and attribute defaults rely on. A method call without a receiver, such as `IsAdmin()`, calls a method of the view's data. A method whose first parameter is a `context.Context` receives the context of the render.
+`M` is a map that keeps its keys in the order the view writes them, which `@class`, `@props`, and attribute defaults rely on. A call of an exported name without a receiver, such as `IsAdmin()`, calls a method of the view's data, as `Title` reads its field. A method whose first parameter is a `context.Context` receives the context of the render.
 
 ## Choosing a value
 
@@ -52,7 +52,7 @@ A condition, as in `@if`, `!`, `&&`, and `||`, is false for a zero value, an emp
 
 ## Functions
 
-A view calls the framework's view helpers, such as `route`, `config`, `old`, `upper`, and `date`, and the functions in your `ViewFuncs` option, by name:
+A view calls the framework's view helpers, such as `route`, `config`, `old`, `upper`, and `date`, and the functions in your `ViewFuncs` option, by name. Their names start with a lowercase letter, since an exported name calls a method of the data:
 
 ```blade
 <a href="{{ route("posts.show", "post", Post.ID) }}">{{ upper(Post.Title) }}</a>

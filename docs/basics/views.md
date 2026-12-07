@@ -51,7 +51,7 @@ A view reads the data its handler passes by exported name. `Post` reads the `Pos
 
 A name that starts with a lowercase letter is a variable that the view set. `@for`, `@go`, `@inject`, `@error`, and `@session` set variables, and a variable exists until the block that set it ends. A `@section` or `@fragment` renders apart from the rest of the view, so it sees the view's data and `@inject` variables, but not variables set outside it.
 
-Reading a name that nothing set is a compile error that names the file and line, so the mistake stops the application when it starts instead of failing a request.
+Reading a name that nothing set is a compile error that names the file and line, so in production the mistake stops the application when it starts instead of failing a request.
 
 ## Displaying data
 

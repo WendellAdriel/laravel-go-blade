@@ -49,7 +49,7 @@ In development, PHP boots the application for each request, as `php artisan serv
 - **First request** boots the application and renders `/guide` with no compiled views.
 - **Edit, reload** changes the text of the layout that `/guide` extends, then renders `/guide`. Go compiles only the edited layout again and reuses every other view.
 
-Go's development numbers are close to PHP's rather than ahead of them, because each reload parses the whole view set into `html/template` again in the framework. A reload stays a few milliseconds.
+Go compiles every view 2.5 times faster, but its first request and edit-reload times are close to PHP's rather than ahead of them, because each reload parses the whole view set into `html/template` again in the framework. A reload stays a few milliseconds.
 
 ## Running the benchmarks
 

@@ -6,13 +6,13 @@
 
 ## Compile errors
 
-Every Blade view compiles when the application starts. A mistake in a view, such as an unknown directive, an unclosed `@if`, or an expression that doesn't parse, stops the application with the file and line:
+In production, every Blade view compiles when the application starts. A mistake in a view, such as an unknown directive, an unclosed `@if`, or an expression that doesn't parse, stops the application with the file and line:
 
 ```text
 blade: resources/views/list.blade:1: @fragment("items") is never closed
 ```
 
-So a broken view fails your deploy or your tests, not a visitor's request.
+So a broken view fails your deploy or your tests, not a visitor's request. When the application [reloads views](#reloading-views) in development, they compile on the first request instead, and a mistake fails that request with the same file and line.
 
 ## Reloading views
 
