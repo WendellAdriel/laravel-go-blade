@@ -24,7 +24,7 @@ func NewArray(pairs ...any) (*Array, error) {
 	}
 	a := &Array{values: map[any]any{}}
 	for i := 0; i < len(pairs); i += 2 {
-		a.Set(pairs[i], pairs[i+1])
+		a.Set(pairs[i], pairs[i+1]) // #nosec G602 -- pairs has an even length.
 	}
 
 	return a, nil
