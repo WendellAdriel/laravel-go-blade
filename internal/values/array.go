@@ -1,5 +1,5 @@
-// Package bladeval holds the values that compiled Blade views pass between
-// the view package and the Blade runtime, such as the M{} maps of views.
+// Package values holds the values that compiled Blade views pass between
+// the compiler and the Blade runtime, such as the M{} maps of views.
 package values
 
 import (
