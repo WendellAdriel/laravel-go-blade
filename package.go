@@ -37,7 +37,9 @@ type Package struct {
 // A Blade view is a .blade file, such as posts/show.blade for the posts.show
 // view, or a .txt.blade file for a plain-text view. In debug mode, the views
 // are read from resources/views on disk when it's there, and compile again
-// when one changes.
+// when one changes. The application reloads its views only when it knows
+// them, so set laravel.Options.Views to the same views for edits to show
+// without a restart.
 func New(views fs.FS, extensions ...Extension) *Package {
 	registry := runtime.NewRegistry()
 	for _, e := range extensions {
