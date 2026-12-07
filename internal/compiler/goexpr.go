@@ -29,9 +29,10 @@ type exprScope interface {
 	hasFunc(name string) bool
 }
 
-// parseExpr parses a Go expression.
+// parseExpr parses a Go expression. The parsers skip resolving names,
+// which the compiler resolves itself.
 func parseExpr(src string) (ast.Expr, error) {
-	n, err := parser.ParseExpr(src)
+	n, err := parser.ParseExprFrom(gotoken.NewFileSet(), "", src, parser.SkipObjectResolution)
 	if err != nil {
 		return nil, syntaxError(err)
 	}
@@ -45,7 +46,7 @@ func parseArgs(src string) ([]ast.Expr, error) {
 	if strings.TrimSpace(src) == "" {
 		return nil, nil
 	}
-	n, err := parser.ParseExpr("_(" + src + ")")
+	n, err := parser.ParseExprFrom(gotoken.NewFileSet(), "", "_("+src+")", parser.SkipObjectResolution)
 	if err != nil {
 		return nil, syntaxError(err)
 	}
@@ -61,7 +62,7 @@ func parseArgs(src string) ([]ast.Expr, error) {
 // returns the line of src that each statement starts on.
 func parseStatements(src string) ([]ast.Stmt, []int, error) {
 	fset := gotoken.NewFileSet()
-	f, err := parser.ParseFile(fset, "", "package p\nfunc _() {\n"+src+"\n}", 0)
+	f, err := parser.ParseFile(fset, "", "package p\nfunc _() {\n"+src+"\n}", parser.SkipObjectResolution)
 	if err != nil {
 		var list scanner.ErrorList
 		if errors.As(err, &list) && len(list) > 0 {
