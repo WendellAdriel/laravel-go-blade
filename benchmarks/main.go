@@ -5,7 +5,7 @@
 //	go run . chart 'go-*.json' 'php-*.json' ../art
 //
 // chart takes each scenario's median across the files a pattern matches.
-// run.sh runs both steps, three runs of each side.
+// run.sh runs both steps, five runs of each side.
 package main
 
 import (
@@ -129,7 +129,8 @@ func run() error {
 	}
 	development, views := settings(true, base), os.DirFS(dir)
 	// A development app compiles as its first request renders, so the
-	// compile alone is timed as an app that compiles as it boots.
+	// compile alone is timed as an app that compiles as it boots, as
+	// PHP's is timed booting and compiling.
 	if err := record("compile all (dev)", func() error { _, err := boot(production, views); return err }, nil); err != nil {
 		return err
 	}
@@ -147,11 +148,22 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	layout, edits := filepath.Join(dir, "layouts", "app.blade"), time.Now()
+	// Each edit changes the layout's text, which the guide extends.
+	layout := filepath.Join(dir, "layouts", "app.blade")
+	original, err := os.ReadFile(layout) // #nosec G304 -- the layout of the copy above.
+	if err != nil {
+		return err
+	}
+	// The file system stamps writes from a coarse clock, so each edit sets
+	// a later time of its own, as an editor saving a second later would.
+	edits, saved := 0, time.Now()
 	if err := record("edit, reload (dev)", func() error { return get(watched, "/guide") }, func() error {
-		edits = edits.Add(time.Second)
+		edits++
+		if err := os.WriteFile(layout, fmt.Appendf(slices.Clone(original), "{{-- edit %d --}}", edits), 0o600); err != nil { // #nosec G703 -- the layout of the copy above.
+			return err
+		}
 
-		return os.Chtimes(layout, edits, edits)
+		return os.Chtimes(layout, saved.Add(time.Duration(edits)*time.Second), saved.Add(time.Duration(edits)*time.Second))
 	}); err != nil {
 		return err
 	}

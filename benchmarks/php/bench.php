@@ -60,11 +60,15 @@ $_ENV['APP_DEBUG'] = $_SERVER['APP_DEBUG'] = 'false';
 $_ENV['SESSION_DRIVER'] = $_SERVER['SESSION_DRIVER'] = 'array';
 $_ENV['CACHE_STORE'] = $_SERVER['CACHE_STORE'] = 'array';
 
+// Production: the config and routes cached, and every view compiled ahead,
+// as view:cache leaves them.
+$artisan = fn (string $command) => $boot()->make(ConsoleKernel::class)->call($command);
+$artisan('config:cache');
+$artisan('route:cache');
 $app = $boot();
 $compiled = $app['config']['view.compiled'];
 $results = [];
 
-// Production: every view compiled ahead, as view:cache leaves them.
 $results['production compile'] = $measure(
     fn () => $app->make(ConsoleKernel::class)->call('view:cache'),
     fn () => File::cleanDirectory($compiled),
@@ -76,20 +80,29 @@ $results['guide, boot per request'] = $measure(fn () => $request($boot(), '/guid
 
 // Development: views compile as requests first render them, and the
 // development server boots the app for each request, as artisan serve does.
-$blade = $app['blade.compiler'];
+$artisan('config:clear');
+$artisan('route:clear');
 $views = File::allFiles(resource_path('views'));
-$results['compile all (dev)'] = $measure(function () use ($blade, $views) {
+$results['compile all (dev)'] = $measure(function () use ($boot, $views) {
+    $blade = $boot()['blade.compiler'];
     foreach ($views as $view) {
         $blade->compile($view->getPathname());
     }
 }, fn () => File::cleanDirectory($compiled));
 $results['first request (dev)'] = $measure(fn () => $request($boot(), '/guide'), fn () => File::cleanDirectory($compiled));
+// Each edit changes the layout's text, which the guide extends.
 $layout = resource_path('views/layouts/app.blade.php');
-$results['edit, reload (dev)'] = $measure(fn () => $request($boot(), '/guide'), function () use ($layout) {
-    clearstatcache();
-    touch($layout, time() + random_int(1, 1_000_000));
-});
-touch($layout);
+$original = file_get_contents($layout);
+$edits = 0;
+try {
+    $results['edit, reload (dev)'] = $measure(fn () => $request($boot(), '/guide'), function () use ($layout, $original, &$edits) {
+        file_put_contents($layout, $original.'{{-- edit '.++$edits.' --}}');
+        clearstatcache();
+        touch($layout, time() + $edits);
+    });
+} finally {
+    file_put_contents($layout, $original);
+}
 
 foreach ($results as $name => $ms) {
     fprintf(STDERR, "%-26s %8.2f ms\n", $name, $ms);
