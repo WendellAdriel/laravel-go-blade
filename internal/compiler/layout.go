@@ -22,7 +22,7 @@ func contentName(section, view string) string {
 // define adds a define written in full.
 func (c *compiler) define(name, body string) {
 	b := &buffer{}
-	b.write("{{define " + quote(name) + "}}" + body + "{{end}}")
+	b.write("{{define "+quote(name)+"}}"+body+"{{end}}", c.tok.line)
 	c.defs = append(c.defs, b)
 }
 
@@ -34,7 +34,13 @@ func (c *compiler) mark(section string) {
 // hasSection returns the condition that a view filled the section. The
 // empty define is the default, which a view's mark replaces.
 func (c *compiler) hasSection(section string) string {
-	c.define(section+"@has", "")
+	if !c.marked[section] {
+		if c.marked == nil {
+			c.marked = map[string]bool{}
+		}
+		c.marked[section] = true
+		c.define(section+"@has", "")
+	}
 
 	return call("render", quote(section+"@has"), c.root())
 }
@@ -75,6 +81,7 @@ func extends(c *compiler, t token) error {
 		return err
 	}
 	c.extends = name
+	c.layout, _ = c.literal(parts[0])
 	c.data = c.root()
 	if len(parts) == 2 {
 		extra, err := c.expr(parts[1])
@@ -154,13 +161,13 @@ func endSection(directive string) handler {
 		switch directive {
 		case "show":
 			c.action("block " + quote(s.name) + " " + c.root())
-			c.out.write(own)
+			c.out.write(own, c.tok.line)
 			c.action("end")
 		case "append":
 			if c.extends == "" {
 				return c.errorf("@append adds to the layout's section, so the view must @extends a layout first")
 			}
-			c.define(s.name, own+"{{template "+quote(contentName(s.name, c.extends))+" .}}")
+			c.define(s.name, own+"{{template "+quote(contentName(s.name, c.layout))+" .}}")
 		default:
 			c.define(s.name, own)
 		}
@@ -206,7 +213,7 @@ func parent(c *compiler, t token) error {
 	if c.extends == "" {
 		return c.errorf("@parent renders the layout's section, so the view must @extends a layout first")
 	}
-	c.action("template " + quote(contentName(s.name, c.extends)) + " " + c.root())
+	c.action("template " + quote(contentName(s.name, c.layout)) + " " + c.root())
 
 	return nil
 }
@@ -430,7 +437,7 @@ func endDefineBlock(directive string, kinds ...string) handler {
 			return err
 		}
 		c.endDefine(b)
-		c.out.write(b.end)
+		c.out.write(b.end, c.tok.line)
 
 		return nil
 	}

@@ -91,3 +91,33 @@ func TestCompileNamesTheTemplatesItIncludes(t *testing.T) {
 		}
 	}
 }
+
+func TestCompileParentRendersTheLayoutsOwnSection(t *testing.T) {
+	layout, err := Compile("@section(\"side\")\nLayout side\n@show", Options{Name: "layouts.app", View: func(name string) (string, bool) { return "blade::" + name, true }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	child, err := compileTest(t, "@extends(\"layouts.app\")\n@section(\"side\")\n@parent\nChild side\n@endsection")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(layout.Defines, `{{define "side@layouts.app"}}`) || !strings.Contains(child.Defines, `{{template "side@layouts.app" $}}`) {
+		t.Errorf("the child's @parent doesn't render the layout's section:\nlayout: %s\nchild: %s", layout.Defines, child.Defines)
+	}
+}
+
+func TestCompileMapsTheLinesOfDefinesBackToTheView(t *testing.T) {
+	result, err := compileTest(t, "@extends(\"layouts.app\")\n\n@section(\"content\")\n<p>\n<b>{{ Title }}</b>\n@endsection")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(result.Main+result.Defines, "\n")
+	if len(lines) != len(result.Lines) {
+		t.Fatalf("%d compiled lines, %d mapped", len(lines), len(result.Lines))
+	}
+	for i, line := range lines {
+		if strings.Contains(line, "<b>") && result.Lines[i] != 5 {
+			t.Errorf("the <b> line maps to line %d, want 5", result.Lines[i])
+		}
+	}
+}

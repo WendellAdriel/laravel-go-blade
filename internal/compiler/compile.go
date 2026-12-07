@@ -1,5 +1,5 @@
-// Package bladec compiles Blade views into html/template source, which the
-// view set parses and renders like any other view.
+// Package compiler compiles Blade views into html/template source, which
+// the view set parses and renders like any other view.
 package compiler
 
 import (
@@ -54,6 +54,9 @@ type Result struct {
 	// Main is the source of the view's own template, whose lines match the
 	// view's, and Defines is the source of the defines that follow it.
 	Main, Defines string
+	// Lines are the view's line for each line of Main followed by Defines,
+	// so an error names the line of the view that the developer wrote.
+	Lines []int
 	// Refs are the templates the view renders by name.
 	Refs []string
 	// Stacks reports whether the view renders a @stack.
@@ -86,12 +89,25 @@ func Compile(src string, options Options) (*Result, error) {
 		return nil, err
 	}
 
+	result := &Result{Main: c.main.String(), Lines: c.main.lines, Stacks: c.stacks, Dynamic: c.dynamic}
 	var defines strings.Builder
 	for _, b := range c.defs {
 		defines.WriteString(b.String())
+		lines := b.lines
+		if len(result.Lines) > 0 && len(lines) > 0 {
+			// The define starts on the last line of the source before it.
+			lines = lines[1:]
+		}
+		result.Lines = append(result.Lines, lines...)
+	}
+	result.Defines = defines.String()
+	for _, ref := range c.refs {
+		if !slices.Contains(result.Refs, ref) {
+			result.Refs = append(result.Refs, ref)
+		}
 	}
 
-	return &Result{Main: c.main.String(), Defines: defines.String(), Refs: c.refs, Stacks: c.stacks, Dynamic: c.dynamic}, nil
+	return result, nil
 }
 
 // SplitArgs splits a directive's arguments at their top-level commas.
@@ -122,12 +138,19 @@ func SplitArgs(args string) []string {
 	return parts
 }
 
-// A buffer is compiled source.
+// A buffer is compiled source and the view's line for each of its lines.
 type buffer struct {
 	strings.Builder
+	lines []int
 }
 
-func (b *buffer) write(s string) {
+func (b *buffer) write(s string, line int) {
+	if len(b.lines) == 0 {
+		b.lines = append(b.lines, line)
+	}
+	for n := range strings.Count(s, "\n") {
+		b.lines = append(b.lines, line+n+1)
+	}
 	_, _ = b.WriteString(s)
 }
 
@@ -171,7 +194,11 @@ type compiler struct {
 	blocks  []*block
 	count   int
 	extends string
-	data    string
+	// layout is the view name of the layout that @extends names.
+	layout string
+	data   string
+	// marked are the sections whose @hasSection default is written.
+	marked  map[string]bool
 	refs    []string
 	stacks  bool
 	dynamic bool
@@ -203,7 +230,7 @@ func (c *compiler) run() error {
 			if err == nil && t.newline && !raw {
 				// The newline isn't output, as Blade drops it, but the
 				// comment keeps the compiled lines in step with the view's.
-				c.out.write("{{/*\n*/}}")
+				c.out.write("{{/*\n*/}}", c.tok.line)
 			}
 		case tokTagOpen:
 			err = c.tagOpen(t)
@@ -234,7 +261,7 @@ func (c *compiler) run() error {
 
 // action writes a template action.
 func (c *compiler) action(s string) {
-	c.out.write("{{" + s + "}}")
+	c.out.write("{{"+s+"}}", c.tok.line)
 }
 
 // text writes text, escaping the template delimiters it has.
@@ -247,7 +274,9 @@ func (c *compiler) text(s string) error {
 			return err
 		}
 	}
-	c.out.write(strings.ReplaceAll(s, "{{", `{{"{{"}}`))
+	for i, part := range strings.SplitAfter(s, "\n") {
+		c.out.write(strings.ReplaceAll(part, "{{", `{{"{{"}}`), c.tok.line+i)
+	}
 
 	return nil
 }
@@ -643,7 +672,7 @@ func (c *compiler) custom(t token, compile Directive) error {
 	if err != nil {
 		return c.errorf("@%s: %v", t.text, err)
 	}
-	c.out.write(source)
+	c.out.write(source, c.tok.line)
 
 	return nil
 }
@@ -1071,7 +1100,7 @@ func attribute(name string) handler {
 			}
 		}
 		c.action("if " + cond)
-		c.out.write(name)
+		c.out.write(name, c.tok.line)
 		c.action("end")
 
 		return nil
