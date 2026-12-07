@@ -253,7 +253,7 @@ func TestDebugModeCompilesEditedViewsAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := filepath.Join(dir, "page.blade")
-	if err := os.WriteFile(page, []byte(`one`), 0o600); err != nil {
+	if err := os.WriteFile(page, []byte(`one @includeIf("extra")`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	cfg := laraveltest.Config()
@@ -275,5 +275,20 @@ func TestDebugModeCompilesEditedViewsAgain(t *testing.T) {
 	}
 	if body := collapse(client.Get("/").Body); body != "two" {
 		t.Errorf("after = %q, want two", body)
+	}
+
+	// A new view compiles the views that name it again, though their text
+	// didn't change.
+	if err := os.WriteFile(page, []byte(`one @includeIf("extra")`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if body := collapse(client.Get("/").Body); body != "one" {
+		t.Fatalf("without extra = %q", body)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "extra.blade"), []byte(`+extra`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if body := collapse(client.Get("/").Body); body != "one +extra" {
+		t.Errorf("with extra = %q, want one +extra", body)
 	}
 }

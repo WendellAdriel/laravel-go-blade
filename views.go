@@ -39,7 +39,17 @@ type compiledViews struct {
 	// layered are the views with sections, yields, or fragments, whose
 	// define names other views share, so they include only by name.
 	layered map[string]bool
-	err     error
+	// compiled are the results of the views by kind and name, with the
+	// text they compiled, and names the view names they resolved against,
+	// so a reload compiles only the views whose text changed.
+	compiled map[string]compiledView
+	names    string
+	err      error
+}
+
+type compiledView struct {
+	text   string
+	result *compiler.Result
 }
 
 // A source is one Blade view's file.
@@ -47,10 +57,17 @@ type source struct {
 	name, path, ext, text string
 }
 
+// Open opens a compiled view. The framework walks the views from the root
+// to read them, so only opening the root checks the sources for changes.
 func (c *compiledFS) Open(name string) (fs.File, error) {
-	built, err := c.current()
-	if err != nil {
-		return nil, err
+	c.mu.Lock()
+	built := c.built
+	c.mu.Unlock()
+	if built == nil || name == "." {
+		var err error
+		if built, err = c.current(); err != nil {
+			return nil, err
+		}
 	}
 
 	return built.files.Open(name)
@@ -110,7 +127,7 @@ func (c *compiledFS) current() (*compiledViews, error) {
 			return c.built, c.built.err
 		}
 	}
-	c.built, c.stamp = compileAll(c.sources, c.registry), stamp
+	c.built, c.stamp = compileAll(c.sources, c.registry, c.built), stamp
 
 	return c.built, c.built.err
 }
@@ -135,9 +152,10 @@ func fingerprint(fsys fs.FS) string {
 	return string(stamp)
 }
 
-// compileAll reads and compiles every Blade view, in parallel.
-func compileAll(sources fs.FS, registry *bladeruntime.Registry) *compiledViews {
-	views := &compiledViews{files: fstest.MapFS{}, html: map[string]bool{}, text: map[string]bool{}, plain: map[string]bool{}, layered: map[string]bool{}}
+// compileAll reads and compiles every Blade view, in parallel. It reuses
+// the results of previous, when there is one, for views it can.
+func compileAll(sources fs.FS, registry *bladeruntime.Registry, previous *compiledViews) *compiledViews {
+	views := &compiledViews{files: fstest.MapFS{}, html: map[string]bool{}, text: map[string]bool{}, plain: map[string]bool{}, layered: map[string]bool{}, compiled: map[string]compiledView{}}
 	var all []source
 	err := fs.WalkDir(sources, ".", func(name string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
@@ -177,12 +195,18 @@ func compileAll(sources fs.FS, registry *bladeruntime.Registry) *compiledViews {
 		}
 		kind[src.name] = true
 	}
+	views.names = names(views)
+	reuse := previous != nil && previous.err == nil && previous.names == views.names
 
 	results := make([]*compiler.Result, len(all))
 	errs := make([]error, len(all))
 	var wg sync.WaitGroup
 	slots := make(chan struct{}, runtime.GOMAXPROCS(0))
 	for i, src := range all {
+		if last, ok := previous.compiledView(src); reuse && ok && last.text == src.text {
+			results[i] = last.result
+			continue
+		}
 		wg.Go(func() {
 			slots <- struct{}{}
 			defer func() { <-slots }()
@@ -200,6 +224,7 @@ func compileAll(sources fs.FS, registry *bladeruntime.Registry) *compiledViews {
 	kinds := map[string]map[string]*compiler.Result{".html": {}, ".txt": {}}
 	for i, src := range all {
 		kinds[src.ext][Name(src.name)] = results[i]
+		views.compiled[src.ext+" "+src.name] = compiledView{text: src.text, result: results[i]}
 		if results[i].Layered {
 			views.layered[src.name] = true
 		}
@@ -210,6 +235,29 @@ func compileAll(sources fs.FS, registry *bladeruntime.Registry) *compiledViews {
 	}
 
 	return views
+}
+
+// compiledView returns the result of the view src last compiled to.
+func (v *compiledViews) compiledView(src source) (compiledView, bool) {
+	if v == nil {
+		return compiledView{}, false
+	}
+	last, ok := v.compiled[src.ext+" "+src.name]
+
+	return last, ok
+}
+
+// names describes the views that views resolve names against.
+func names(views *compiledViews) string {
+	var all []string
+	for kind, set := range map[string]map[string]bool{"html": views.html, "text": views.text, "plain": views.plain} {
+		for name := range set {
+			all = append(all, kind+" "+name)
+		}
+	}
+	slices.Sort(all)
+
+	return strings.Join(all, "\n")
 }
 
 // componentViews returns the template names of the views that a dynamic
