@@ -33,10 +33,13 @@ type compiledFS struct {
 // compiledViews are the views of one compile.
 type compiledViews struct {
 	files fstest.MapFS
-	// blade and plain are the names of the Blade views and of the plain
+	// html and text are the Blade views of each kind, and plain the
 	// html/template views beside them.
-	blade, plain map[string]bool
-	err          error
+	html, text, plain map[string]bool
+	// layered are the views with sections, yields, or fragments, whose
+	// define names other views share, so they include only by name.
+	layered map[string]bool
+	err     error
 }
 
 // A source is one Blade view's file.
@@ -53,27 +56,43 @@ func (c *compiledFS) Open(name string) (fs.File, error) {
 	return built.files.Open(name)
 }
 
-// View returns the template name of the view named name, and reports
-// whether there is one: blade::name for a Blade view, or the name of an
-// html/template view or another namespace's view as it is.
+// View returns the template name of the view named name, for a view that
+// a Blade view names only as it renders, and reports whether there is one.
+// It reads the views the framework last opened, so it names a template of
+// the set that is rendering.
 func (c *compiledFS) View(name string) (string, bool) {
-	built, _ := c.current()
-	if built == nil {
+	c.mu.Lock()
+	built := c.built
+	c.mu.Unlock()
+	if built == nil || built.layered[name] {
 		return "", false
 	}
-
-	return built.view(name)
-}
-
-func (v *compiledViews) view(name string) (string, bool) {
-	switch {
-	case v.blade[name]:
-		return Name(name), true
-	case v.plain[name], strings.Contains(name, "::"):
-		return name, true
+	if tmpl, ok := built.resolver(".html")(name); ok {
+		return tmpl, true
 	}
 
-	return "", false
+	return built.resolver(".txt")(name)
+}
+
+// resolver returns how views of the kind ext name other views: blade::name
+// for a Blade view, and the name as it is for an html/template view or
+// another namespace's view.
+func (v *compiledViews) resolver(ext string) func(name string) (string, bool) {
+	own := v.html
+	if ext == ".txt" {
+		own = v.text
+	}
+
+	return func(name string) (string, bool) {
+		switch {
+		case own[name]:
+			return Name(name), true
+		case ext == ".html" && v.plain[name], strings.Contains(name, "::"):
+			return name, true
+		}
+
+		return "", false
+	}
 }
 
 // current returns the compiled views, compiling them first when they
@@ -118,7 +137,7 @@ func fingerprint(fsys fs.FS) string {
 
 // compileAll reads and compiles every Blade view, in parallel.
 func compileAll(sources fs.FS, registry *bladeruntime.Registry) *compiledViews {
-	views := &compiledViews{files: fstest.MapFS{}, blade: map[string]bool{}, plain: map[string]bool{}}
+	views := &compiledViews{files: fstest.MapFS{}, html: map[string]bool{}, text: map[string]bool{}, plain: map[string]bool{}, layered: map[string]bool{}}
 	var all []source
 	err := fs.WalkDir(sources, ".", func(name string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
@@ -132,19 +151,31 @@ func compileAll(sources fs.FS, registry *bladeruntime.Registry) *compiledViews {
 
 			return nil
 		}
+		ext := ".html"
 		if text, ok := strings.CutSuffix(base, ".txt"); ok {
-			return add(views, &all, sources, name, text, ".txt")
+			base, ext = text, ".txt"
 		}
+		text, err := fs.ReadFile(sources, name)
+		if err != nil {
+			return err
+		}
+		all = append(all, source{name: viewName(base), path: "resources/views/" + name, ext: ext, text: string(text)})
 
-		return add(views, &all, sources, name, base, ".html")
+		return nil
 	})
 	for name, text := range registry.Templates() {
-		views.blade[name] = true
 		all = append(all, source{name: name, path: "component " + name, ext: ".html", text: text})
 	}
 	if err != nil {
 		views.err = err
 		return views
+	}
+	for _, src := range all {
+		kind := views.html
+		if src.ext == ".txt" {
+			kind = views.text
+		}
+		kind[src.name] = true
 	}
 
 	results := make([]*compiler.Result, len(all))
@@ -155,7 +186,7 @@ func compileAll(sources fs.FS, registry *bladeruntime.Registry) *compiledViews {
 		wg.Go(func() {
 			slots <- struct{}{}
 			defer func() { <-slots }()
-			results[i], errs[i] = compiler.Compile(registry.Precompile(src.text), registry.Options(src.name, views.view))
+			results[i], errs[i] = compiler.Compile(registry.Precompile(src.text), registry.Options(src.name, views.resolver(src.ext)))
 			if errs[i] != nil {
 				errs[i] = viewError(src.path, errs[i])
 			}
@@ -166,33 +197,38 @@ func compileAll(sources fs.FS, registry *bladeruntime.Registry) *compiledViews {
 		return views
 	}
 
-	byName := map[string]*compiler.Result{}
+	kinds := map[string]map[string]*compiler.Result{".html": {}, ".txt": {}}
 	for i, src := range all {
-		byName[Name(src.name)] = results[i]
+		kinds[src.ext][Name(src.name)] = results[i]
+		if results[i].Layered {
+			views.layered[src.name] = true
+		}
 	}
+	components := componentViews(registry, kinds[".html"])
 	for i, src := range all {
-		views.files[src.name+src.ext] = &fstest.MapFile{Data: []byte(assemble(src.name, results[i], byName))}
+		views.files[src.name+src.ext] = &fstest.MapFile{Data: []byte(assemble(src.name, results[i], kinds[src.ext], components))}
 	}
 
 	return views
 }
 
-// add reads the Blade view at name into all.
-func add(views *compiledViews, all *[]source, sources fs.FS, name, base, ext string) error {
-	text, err := fs.ReadFile(sources, name)
-	if err != nil {
-		return err
+// componentViews returns the template names of the views that a dynamic
+// component may render: those under components/, and the class
+// components'.
+func componentViews(registry *bladeruntime.Registry, all map[string]*compiler.Result) map[string]bool {
+	views := map[string]bool{}
+	for name := range all {
+		if strings.HasPrefix(name, Name("components.")) {
+			views[name] = true
+		}
 	}
-	view := viewName(base)
-	if views.blade[view] && ext == ".html" {
-		return fmt.Errorf("blade: two files are the view %s: rename one of them", view)
+	for _, view := range registry.ComponentViews() {
+		if _, ok := all[Name(view)]; ok {
+			views[Name(view)] = true
+		}
 	}
-	if ext == ".html" {
-		views.blade[view] = true
-	}
-	*all = append(*all, source{name: view, path: "resources/views/" + name, ext: ext, text: string(text)})
 
-	return nil
+	return views
 }
 
 // viewName returns the view a file's path names, with dots for slashes.
@@ -213,7 +249,7 @@ func viewError(path string, err error) error {
 // assemble returns the html/template file of a compiled view. A view whose
 // page renders a @stack renders into a buffer first, when it's the page,
 // so the stacks fill once every push has rendered.
-func assemble(name string, result *compiler.Result, all map[string]*compiler.Result) string {
+func assemble(name string, result *compiler.Result, all map[string]*compiler.Result, components map[string]bool) string {
 	var file strings.Builder
 	if stacks(Name(name), all) {
 		body := strconv.Quote(Name(name) + "@body")
@@ -224,12 +260,14 @@ func assemble(name string, result *compiler.Result, all map[string]*compiler.Res
 		file.WriteString(result.Main)
 	}
 	file.WriteString(result.Defines)
-	if result.Dynamic {
+	if result.DynamicViews || result.DynamicComponents {
 		// A view named only as it renders must be in the view's set, so the
-		// set includes every Blade view that isn't a page of sections.
+		// set includes the views it may name: the components for a dynamic
+		// component, and every view without sections for a dynamic include.
 		file.WriteString(`{{define ` + strconv.Quote(Name(name)+"@views") + `}}`)
 		for _, other := range slices.Sorted(maps.Keys(all)) {
-			if !all[other].Layered {
+			included := result.DynamicViews && !all[other].Layered || result.DynamicComponents && components[other]
+			if included && other != Name(name) {
 				file.WriteString(`{{template ` + strconv.Quote(other) + ` .}}`)
 			}
 		}
@@ -250,7 +288,7 @@ func stacks(name string, all map[string]*compiler.Result) bool {
 			return false
 		}
 		seen[name] = true
-		if result.Stacks || result.Dynamic {
+		if result.Stacks || result.DynamicViews || result.DynamicComponents {
 			return true
 		}
 

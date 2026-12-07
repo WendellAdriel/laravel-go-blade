@@ -74,7 +74,7 @@ func (r *Registry) AddComponent(name string, t reflect.Type) {
 		return
 	}
 	if !embeds(t) {
-		r.problem("the component %s's struct %s must embed values.Component", name, t)
+		r.problem("the component %s's struct %s must embed blade.Component", name, t)
 		return
 	}
 	component := &ClassComponent{name: name, typ: t, view: "components." + name}
@@ -177,6 +177,16 @@ func (r *Registry) Precompile(src string) string {
 	}
 
 	return src
+}
+
+// ComponentViews returns the views of the class components.
+func (r *Registry) ComponentViews() []string {
+	views := make([]string, 0, len(r.components))
+	for _, component := range r.components {
+		views = append(views, component.view)
+	}
+
+	return views
 }
 
 // Templates returns the Blade sources of the class components that write

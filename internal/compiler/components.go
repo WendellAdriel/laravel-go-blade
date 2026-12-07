@@ -60,7 +60,7 @@ func (c *compiler) tagOpen(t token) error {
 		attrs = t.attrs
 		component, ok := c.component(t.text)
 		if !ok {
-			return c.errorf("<x-%s>: there's no component named %s: add resources/views/components/%s.blade.html, or register a class component", t.text, t.text, strings.ReplaceAll(t.text, ".", "/"))
+			return c.errorf("<x-%s>: there's no component named %s: add resources/views/components/%s.blade, or register a class component", t.text, t.text, strings.ReplaceAll(t.text, ".", "/"))
 		}
 		frame.view = component
 		if missing := missingRequired(component, attrs); missing != "" {
@@ -278,7 +278,7 @@ func (c *compiler) renderComponent(frame *componentFrame) {
 	}
 	c.action("with bladeComponentReady .")
 	if frame.dynamic != "" {
-		c.dynamic = true
+		c.dynamicComponents = true
 		c.action(call("render", call("bladeComponentView", "$__component"), "."))
 	} else {
 		c.include(frame.view.View, ".")

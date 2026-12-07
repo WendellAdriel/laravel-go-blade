@@ -61,9 +61,9 @@ type Result struct {
 	Refs []string
 	// Stacks reports whether the view renders a @stack.
 	Stacks bool
-	// Dynamic reports whether the view renders a view or component that
-	// it names only as it renders.
-	Dynamic bool
+	// DynamicViews and DynamicComponents report whether the view renders
+	// a view, or a component, that it names only as it renders.
+	DynamicViews, DynamicComponents bool
 	// Layered reports whether the view extends a layout or defines
 	// sections, yields, or fragments, whose names other views share.
 	Layered bool
@@ -92,7 +92,7 @@ func Compile(src string, options Options) (*Result, error) {
 		return nil, err
 	}
 
-	result := &Result{Main: c.main.String(), Lines: c.main.lines, Stacks: c.stacks, Dynamic: c.dynamic, Layered: c.layered}
+	result := &Result{Main: c.main.String(), Lines: c.main.lines, Stacks: c.stacks, DynamicViews: c.dynamicViews, DynamicComponents: c.dynamicComponents, Layered: c.layered}
 	var defines strings.Builder
 	for _, b := range c.defs {
 		defines.WriteString(b.String())
@@ -201,11 +201,12 @@ type compiler struct {
 	layout string
 	data   string
 	// marked are the sections whose @hasSection default is written.
-	marked  map[string]bool
-	refs    []string
-	stacks  bool
-	dynamic bool
-	layered bool
+	marked            map[string]bool
+	refs              []string
+	stacks            bool
+	dynamicViews      bool
+	dynamicComponents bool
+	layered           bool
 	// injects are the file's top-level @inject variables, which each of
 	// its sections declares again, since a section is its own template.
 	injects [][2]string
