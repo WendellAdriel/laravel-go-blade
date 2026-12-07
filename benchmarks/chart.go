@@ -92,7 +92,7 @@ func chart(goPattern, phpPattern, dir string) error {
 		"benchmark-compile.svg": r.bars("Production compile", "Compiling every view", rangeOf(r.ratio("production compile"), 0)+" faster",
 			"Go compiles every view, in parallel, as the app boots; its time is the whole boot. Laravel compiles them, and the framework's own views, with php artisan view:cache at deploy.", compiles),
 		"benchmark-development.svg": r.bars("Development", "In development", r.verdict(development),
-			"Booting and compiling every view from disk, the first request after a start, and rendering the guide after editing the layout it extends. PHP boots per request, as artisan serve does.", development),
+			"Compiling every view from disk, the first request after a start, and rendering the guide after editing the layout it extends. PHP runs behind its built-in server and boots for each request, as artisan serve does.", development),
 		"benchmark-results.svg": r.table(),
 	}
 	if err := os.MkdirAll(dir, 0o750); err != nil { // #nosec G703 -- the caller names the cards directory.
