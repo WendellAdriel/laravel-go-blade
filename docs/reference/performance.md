@@ -7,7 +7,7 @@
 
 ## Results
 
-Laravel Go Blade is faster than Blade on Laravel 13 in every benchmarked scenario. It renders pages 2.4 to 4.9 times faster, compiles every view 4 times faster than `php artisan view:cache`, and stays 1.3 to 1.6 times faster in development.
+Blade for Laravel Go is faster than Blade on Laravel 13 in every benchmarked scenario. It renders pages 2.4 to 4.9 times faster, compiles every view 4 times faster than `php artisan view:cache`, and stays 1.3 to 1.6 times faster in development.
 
 ![Rendering pages](../../art/benchmark-rendering.svg)
 

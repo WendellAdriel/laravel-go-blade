@@ -2,12 +2,12 @@
 layout: home
 
 hero:
-  name: Laravel Go Blade
+  name: Blade for Laravel Go
   text: Blade views for Laravel Go
   tagline: Write layouts, components, and directives as you do in Laravel, with Go expressions, compiled to html/template when your application starts.
   image:
     src: /hero.webp
-    alt: Laravel Go Blade
+    alt: Blade for Laravel Go
   actions:
     - theme: brand
       text: Get started

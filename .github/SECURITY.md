@@ -8,4 +8,4 @@ Only the latest release receives security fixes.
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability within Laravel Go Blade, please send an email to Wendell Adriel at wendelladriel.ti@gmail.com. All security vulnerabilities will be promptly addressed.
+If you discover a security vulnerability within Blade for Laravel Go, please send an email to Wendell Adriel at wendelladriel.ti@gmail.com. All security vulnerabilities will be promptly addressed.

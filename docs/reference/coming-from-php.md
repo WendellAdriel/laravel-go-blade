@@ -5,9 +5,9 @@
 
 ## Syntax
 
-Laravel Go Blade keeps Blade's directives, layouts, and components, and writes expressions in Go. If you know Blade for PHP, these are the changes:
+Blade for Laravel Go keeps Blade's directives, layouts, and components, and writes expressions in Go. If you know Blade for PHP, these are the changes:
 
-| Blade for PHP | Laravel Go Blade |
+| Blade for PHP | Blade for Laravel Go |
 | --- | --- |
 | `resources/views/posts/show.blade.php` | `resources/views/posts/show.blade` |
 | `return view('posts.show', [...])` | `return blade.View("posts.show", map[string]any{...})` |
