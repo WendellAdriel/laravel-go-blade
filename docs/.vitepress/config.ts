@@ -6,7 +6,7 @@ const siteUrl = 'https://laravel-go-blade.wendelladriel.com'
 const description = 'Blade views for Laravel Go'
 
 export default defineConfig({
-  title: 'Laravel Go Blade',
+  title: 'Blade for Laravel Go',
   description,
   base,
   cleanUrls: true,
@@ -21,16 +21,16 @@ export default defineConfig({
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap' }],
     ['meta', { name: 'theme-color', content: '#e3342f' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'Laravel Go Blade' }],
+    ['meta', { property: 'og:title', content: 'Blade for Laravel Go' }],
     ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:url', content: siteUrl }],
     ['meta', { property: 'og:image', content: `${siteUrl}/og.jpg` }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'Laravel Go Blade' }],
+    ['meta', { property: 'og:image:alt', content: 'Blade for Laravel Go' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:image', content: `${siteUrl}/og.jpg` }],
-    ['meta', { name: 'twitter:title', content: 'Laravel Go Blade' }],
+    ['meta', { name: 'twitter:title', content: 'Blade for Laravel Go' }],
     ['meta', { name: 'twitter:description', content: description }],
   ],
   markdown: {

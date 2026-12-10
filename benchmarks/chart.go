@@ -309,7 +309,7 @@ func (r results) open(b *strings.Builder, height int, kicker, title, accent stri
 	fmt.Fprintf(b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="%s">`, cardWidth, height, cardWidth, height, html.EscapeString(title+accent))
 	b.WriteString(`<defs><linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00add8" stop-opacity="0.16"/><stop offset="0.55" stop-color="#0d0f14" stop-opacity="0"/><stop offset="1" stop-color="#ff2d20" stop-opacity="0.12"/></linearGradient></defs>`)
 	fmt.Fprintf(b, `<rect width="%d" height="%d" rx="24" fill="%s"/><rect width="%d" height="%d" rx="24" fill="url(#glow)"/>`, cardWidth, height, background, cardWidth, height)
-	fmt.Fprintf(b, `<text x="%d" y="96" fill="%s" font-family="%s" font-size="17" letter-spacing="4">LARAVEL GO BLADE · %s</text>`, padding, muted, fontMono, html.EscapeString(strings.ToUpper(kicker)))
+	fmt.Fprintf(b, `<text x="%d" y="96" fill="%s" font-family="%s" font-size="17" letter-spacing="4">BLADE FOR LARAVEL GO · %s</text>`, padding, muted, fontMono, html.EscapeString(strings.ToUpper(kicker)))
 	fmt.Fprintf(b, `<text x="%d" y="166" fill="%s" font-family="%s" font-size="52" font-weight="800">%s</text>`, padding, textColor, fontSans, html.EscapeString(title))
 	fmt.Fprintf(b, `<text x="%d" y="166" fill="%s" font-family="%s" font-size="52" font-weight="800" text-anchor="end">%s</text>`, cardWidth-padding, goColor, fontSans, html.EscapeString(accent))
 	for i, line := range subtitle {

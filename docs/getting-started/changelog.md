@@ -4,7 +4,7 @@ Here's an overview of the features in each release of the package.
 
 ## 0.1.0
 
-* Initial release of Laravel Go Blade, from the Blade proposal for Laravel Go ([laravel/go-framework#312](https://github.com/laravel/go-framework/pull/312)).
+* Initial release of Blade for Laravel Go, from the Blade proposal for Laravel Go ([laravel/go-framework#312](https://github.com/laravel/go-framework/pull/312)).
 * Compile `.blade` and `.txt.blade` views with Go expressions to `html/template` when the application starts.
 * Directives for conditions, loops, switches, authentication, authorization, forms, Vite, JSON, and conditional classes and attributes.
 * Layouts with `@extends`, sections, `@yield`, `@parent`, stacks, `@once`, includes, `@each`, and fragments.

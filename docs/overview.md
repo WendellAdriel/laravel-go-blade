@@ -7,7 +7,7 @@
 
 ## Introduction
 
-Laravel Go Blade adds [Blade](https://laravel.com/docs/blade) views to [Laravel Go](https://github.com/laravel/go-framework) applications. You write directives such as `@if`, `@for`, and `@extends`, layouts with sections and stacks, and components as `<x-alert>` tags. The expressions inside a view are Go, so you write `{{ Post.Title }}` and `@for (_, post := range Posts)`.
+Blade for Laravel Go adds [Blade](https://laravel.com/docs/blade) views to [Laravel Go](https://github.com/laravel/go-framework) applications. You write directives such as `@if`, `@for`, and `@extends`, layouts with sections and stacks, and components as `<x-alert>` tags. The expressions inside a view are Go, so you write `{{ Post.Title }}` and `@for (_, post := range Posts)`.
 
 ## How it works
 

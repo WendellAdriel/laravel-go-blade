@@ -1,7 +1,7 @@
 <div align="center">
-    <img src="https://github.com/WendellAdriel/laravel-go-blade/raw/main/docs/public/icon.png" alt="Laravel Go Blade" height="160"/>
+    <img src="https://github.com/WendellAdriel/laravel-go-blade/raw/main/docs/public/icon.png" alt="Blade for Laravel Go" height="160"/>
     <p>
-        <h1>Laravel Go Blade</h1>
+        <h1>Blade for Laravel Go</h1>
         Blade views for Laravel Go
     </p>
 </div>
@@ -77,7 +77,7 @@ Access the full documentation [here](https://laravel-go-blade.wendelladriel.com)
 
 ## Performance
 
-Laravel Go Blade is faster than Blade on Laravel 13 with OPcache in every benchmarked scenario. It renders pages 2.4 to 4.9 times faster than Laravel served as Octane serves it, compiles every view 4 times faster than `php artisan view:cache`, and stays 1.3 to 1.6 times faster in development. See the [performance page](https://laravel-go-blade.wendelladriel.com/reference/performance) for every scenario and how to run the benchmarks.
+Blade for Laravel Go is faster than Blade on Laravel 13 with OPcache in every benchmarked scenario. It renders pages 2.4 to 4.9 times faster than Laravel served as Octane serves it, compiles every view 4 times faster than `php artisan view:cache`, and stays 1.3 to 1.6 times faster in development. See the [performance page](https://laravel-go-blade.wendelladriel.com/reference/performance) for every scenario and how to run the benchmarks.
 
 <img src="art/benchmark-rendering.svg" alt="Rendering pages, Go against PHP" width="720"/>
 
@@ -87,7 +87,7 @@ Please see the [changelog](https://laravel-go-blade.wendelladriel.com/getting-st
 
 ## Contributing
 
-Thank you for considering contributing to Laravel Go Blade! You can read the contribution guide [here](.github/CONTRIBUTING.md).
+Thank you for considering contributing to Blade for Laravel Go! You can read the contribution guide [here](.github/CONTRIBUTING.md).
 
 ## Security Vulnerabilities
 
@@ -101,4 +101,4 @@ Please review [our security policy](.github/SECURITY.md) on how to report securi
 
 ## License
 
-Laravel Go Blade is open-sourced software licensed under the [MIT license](LICENSE.md).
+Blade for Laravel Go is open-sourced software licensed under the [MIT license](LICENSE.md).
