@@ -7,7 +7,7 @@
 
 ## Requirements
 
-Blade for Laravel Go requires Go 1.27.4 or higher and Laravel Go 0.2.0 or higher.
+Blade for Laravel Go requires Go 1.27.5 or higher and Laravel Go 0.2.0 or higher.
 
 ## Installing the package
 
